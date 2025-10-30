@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <!-- Chosen Palette: Calm Compliance (Stone, Blue) -->
+    <!-- Application Structure Plan: Tabbed SPA. A navigation bar (Home, Anti-Graft, MNPI, Unfair Support, Case Study, Self-Diagnosis) controls a single dynamic content area. The tabs are visually grouped into three layers (Introduction, Core Compliance, Application/Assessment) using visual dividers to enhance information architecture and navigation clarity. -->
+    <!-- Visualization & Content Choices: [Anti-Graft: Interactive Toggles/Accordion (HTML/JS) for legal principles/cases -> Goal: Inform -> Interaction: Clearer chevron icons for usability.]; [MNPI: HTML/Tailwind "flowchart" diagram -> Goal: Organize/Inform -> Justification: Visualizes a definition/process.]; [Unfair Support: Chart.js Doughnut Chart -> Goal: Compare/Inform -> Justification: Visually represents *types* of risk (illustrative data), more engaging than a list.]; [Case Study: Reveal Button (JS) -> Goal: Interact/Synthesize -> Interaction: Prominent button and state change feedback for active learning.]; [Self-Diagnosis: HTML Form + JS Scorer -> Goal: Interact/Assess -> Justification: Fulfills user request for an interactive, personalized feedback tool.] -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>자산운용본부 컴플라이언스 교육</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+        }
+        .nav-tab {
+            @apply px-4 py-3 text-sm font-medium text-center text-stone-600 border-b-2 border-transparent cursor-pointer hover:text-blue-700 hover:border-blue-600 transition-all whitespace-nowrap;
+        }
+        .nav-tab.active {
+            @apply text-blue-700 border-blue-600 font-bold;
+        }
+        .content-page {
+            @apply bg-white p-6 md:p-8 rounded-lg shadow-lg;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .accordion-header {
+            @apply cursor-pointer flex justify-between items-center w-full p-4 bg-stone-50 hover:bg-stone-100 rounded-lg transition;
+        }
+        .accordion-content {
+            @apply p-4 bg-white border border-t-0 border-stone-200 rounded-b-lg;
+        }
+    </style>
+</head>
+<body class="bg-stone-100 text-stone-900">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-5xl">
+       
+        <header class="mb-6">
+            <h1 class="text-3xl md:text-4xl font-bold text-blue-800 text-center">자산운용본부 컴플라이언스 교육</h1>
+            <p class="text-center text-stone-600 mt-2">기획 담당자를 위한 핵심 준수 사항</p>
+        </header>
+
+        <!-- NAVIGATION WITH VISUAL LAYERS -->
+        <nav class="flex justify-center border-b border-stone-300 bg-white rounded-t-lg shadow-sm overflow-x-auto">
+           
+            <!-- Group 1: 기본 정보 -->
+            <div class="flex flex-shrink-0">
+                <button class="nav-tab active" data-page="home">|소개|</button>
+            </div>
+           
+            <!-- Group 2: 핵심 컴플라이언스 주제 -->
+            <div class="flex border-x border-stone-200 bg-stone-50 flex-shrink-0">
+                <button class="nav-tab" data-page="graft">|청탁금지법|</button>
+                <button class="nav-tab" data-page="mnpi">|미공개 중요정보|</button>
+                <button class="nav-tab" data-page="support">|부당지원행위|</button>
+            </div>
+           
+            <!-- Group 3: 활용 및 점검 -->
+            <div class="flex flex-shrink-0">
+                <button class="nav-tab" data-page="case">|통합 사례|</button>
+                <button class="nav-tab" data-page="checklist">|자가진단|</button>
+            </div>
+        </nav>
+
+        <main id="content-container">
+           
+            <!-- 1. 소개 (Home) -->
+            <div id="page-home" class="content-page">
+                <h2 class="text-2xl font-bold text-stone-800 mb-4">교육을 시작하며</h2>
+                <p class="mb-4 text-stone-700 leading-relaxed">
+                    본 교육 자료는 재무기획팀 임직원 여러분이 업무 수행 과정에서 반드시 숙지해야 할 3대 핵심 컴플라이언스 주제를 다룹니다. 우리는 자본시장의 신뢰를 기반으로 고객의 자산을 운용하는 만큼, 그 어떤 조직보다 높은 수준의 윤리의식과 법규 준수가 요구됩니다.
+                </p>
+                <p class="mb-4 text-stone-700 leading-relaxed">
+                    이 자료는 복잡한 법규를 단순히 나열하는 대신, 실제 업무와 밀접한 사례 중심으로 구성되었습니다. 상단의 탭을 클릭하여 <span class="font-bold text-blue-700">청탁금지법, 미공개 중요정보 이용, 부당지원행위</span>의 핵심 내용을 학습하고, 마지막 '자가진단' 탭을 통해 본인의 이해도를 점검해 보시기 바랍니다.
+                </p>
+                <div class="mt-6 p-4 bg-blue-50 border-l-4 border-blue-500 rounded-r-lg">
+                    <h3 class="font-bold text-blue-900">이 교육 앱의 목적</h3>
+                    <ul class="list-disc list-inside text-blue-800 mt-2 space-y-1">
+                        <li>주요 법규 위반 리스크에 대한 이해도 제고</li>
+                        <li>업무 수행 중 발생 가능한 잠재적 리스크 식별</li>
+                        <li>법규 준수의 내재화 및 건전한 운용 문화 정착</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 2. 청탁금지법 (Graft) -->
+            <div id="page-graft" class="content-page hidden">
+                <h2 class="text-2xl font-bold text-stone-800 mb-4">청탁금지법 (부정청탁 및 금품등 수수의 금지에 관한 법률)</h2>
+                <p class="mb-6 text-stone-700">
+                    공정한 직무수행을 보장하고 공공기관에 대한 국민의 신뢰를 확보하는 것을 목적으로 합니다. 자산운용 업무는 높은 공공성과 신뢰를 바탕으로 하므로, 당사 임직원에게도 엄격히 적용됩니다. 아래 각 항목을 클릭하여 자세한 내용을 확인하세요.
+                </p>
+
+                <div class="space-y-3" id="graft-accordion">
+                    <div class="accordion-item">
+                        <button class="accordion-header">
+                            <span class="font-bold text-lg">1. 부정청탁의 금지</span>
+                            <span class="text-lg text-blue-600 accordion-icon">▼</span>
+                        </button>
+                        <div class="accordion-content hidden">
+                            <p class="mb-3">특정 직무를 수행하는 임직원에게 법령을 위반하여 처리하도록 하는 행위, 또는 지위/권한을 남용하여 개입하는 행위를 의미합니다.</p>
+                            <h4 class="font-bold mt-2">기획 담당자 주요 사례 (Case)</h4>
+                            <ul class="list-disc list-inside text-stone-700 mt-2 space-y-1">
+                                <li>외부 운용사 선정 시, 특정 업체가 선정되도록 영향력 행사 요청</li>
+                                <li>펀드 설정/운용 관련 인허가 담당자에게 부당한 편의 요청</li>
+                                <li>특정 투자 건에 대한 내부 심사 기준을 완화해 달라고 청탁</li>
+                            </ul>
+                        </div>
+                    </div>
+                   
+                    <div class="accordion-item">
+                        <button class="accordion-header">
+                            <span class="font-bold text-lg">2. 금품등 수수의 금지</span>
+                            <span class="text-lg text-blue-600 accordion-icon">▼</span>
+                        </button>
+                        <div class="accordion-content hidden">
+                            <p class="mb-3">공직자 등에게 청탁을 하거나 받는 행위는 금지됩니다.</p>
+                            <h4 class="font-bold mt-2">공직자에 대한 예외 허용 범위</h4>
+                            <div class="overflow-x-auto mt-2">
+                                <table class="min-w-full divide-y divide-stone-200 border">
+                                    <thead class="bg-stone-50">
+                                        <tr>
+                                            <th class="px-4 py-2 text-left text-sm font-bold text-stone-700">항목</th>
+                                            <th class="px-4 py-2 text-left text-sm font-bold text-stone-700">가액 기준</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-white divide-y divide-stone-200">
+                                        <tr>
+                                            <td class="px-4 py-2">식사/다과/주류 등 음식물</td>
+                                            <td class="px-4 py-2">5만원 이하</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="px-4 py-2">선물 (금전, 유가증권 제외)</td>
+                                            <td class="px-4 py-2">5만원 이하 (농수산물 및 가공품: 15만원)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="px-4 py-2">경조사비 (축의금, 조의금)</td>
+                                            <td class="px-4 py-2">5만원 이하</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p class="text-sm text-red-700 mt-2">※ 위 예외는 <span class="font-bold">원활한 직무수행, 사교, 의례</span>의 목적일 경우에만 한정되며 회사가 기관과 직접 직무(인허가, 검사, 조사 등) 기간에는 한도 이내라도 절대 안됩니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. 미공개 중요정보 (MNPI) -->
+            <div id="page-mnpi" class="content-page hidden">
+                <h2 class="text-2xl font-bold text-stone-800 mb-4">미공개 중요정보 이용행위 금지</h2>
+                <p class="mb-6 text-stone-700">
+                    자본시장법상 가장 엄격하게 규제되는 불공정거래 행위입니다. 재무기획팀 임직원은 수많은 기업의 미공개 중요정보에 노출될 수 있으므로 각별한 주의가 필요합니다.
+                </p>
+
+                <h3 class="text-xl font-bold text-stone-800 mb-3">미공개 중요정보란?</h3>
+                <p class="mb-4">다음 세 가지 요건을 <span class="font-bold">모두</span> 충족하는 정보입니다.</p>
+                <div class="flex flex-col md:flex-row gap-4 text-center">
+                    <div class="flex-1 p-4 bg-stone-50 rounded-lg shadow-sm">
+                        <h4 class="font-bold text-blue-700">1. 중요성</h4>
+                        <p class="text-sm text-stone-600 mt-1">투자자의 투자 판단에 중대한 영향을 미칠 수 있는 정보</p>
+                        <p class="text-xs mt-2">(예: 대규모 계약, 신기술 개발, 실적 정보, M&A 등)</p>
+                    </div>
+                    <div class="flex items-center justify-center text-2xl font-bold text-stone-400 hidden md:flex">→</div>
+                    <div class="flex-1 p-4 bg-stone-50 rounded-lg shadow-sm">
+                        <h4 class="font-bold text-blue-700">2. 미공개성</h4>
+                        <p class="text-sm text-stone-600 mt-1">법령에 따른 공시(DART 등) 이전에 있는 정보</p>
+                        <p class="text-xs mt-2">(예: 언론 보도만으로는 '공개'로 보지 않을 수 있음)</p>
+                    </div>
+                    <div class="flex items-center justify-center text-2xl font-bold text-stone-400 hidden md:flex">→</div>
+                    <div class="flex-1 p-4 bg-stone-50 rounded-lg shadow-sm">
+                        <h4 class="font-bold text-blue-700">3. 직무 관련성</h4>
+                        <p class="text-sm text-stone-600 mt-1">임직원이 그 직무와 관련하여 알게 된 정보</p>
+                        <p class="text-xs mt-2">(1차 정보수령자)</p>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-bold text-stone-800 mt-8 mb-4">금지되는 행위</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 bg-red-50 border border-red-200 rounded-lg">
+                        <h4 class="font-bold text-red-800">✖️ 직접 이용 (Trading)</h4>
+                        <p class="text-stone-700 mt-1">해당 정보를 본인 또는 제3자의 금융투자상품 매매에 이용하는 행위</p>
+                    </div>
+                    <div class="p-4 bg-red-50 border border-red-200 rounded-lg">
+                        <h4 class="font-bold text-red-800">✖️ 정보 전달 (Tipping)</h4>
+                        <p class="text-stone-700 mt-1">타인(가족, 친구, 동료 포함)에게 정보를 전달하여 이용하게 하는 행위</p>
+                    </div>
+                </div>
+                <p class="text-sm text-red-700 font-bold mt-4 text-center">
+                    ※ 정보를 전달받은 자(2차, 3차...)가 미공개 중요정보임을 알면서 이용한 경우에도 처벌 대상이 됩니다!
+                </p>
+            </div>
+
+            <!-- 4. 부당지원행위 (Support) -->
+            <div id="page-support" class="content-page hidden">
+                <h2 class="text-2xl font-bold text-stone-800 mb-4">부당지원행위 금지 (공정거래법)</h2>
+                <p class="mb-6 text-stone-700">
+                    회사가 특수관계인(주로 계열사)이나 다른 회사에게 과다한 경제적 이익을 제공하여 공정한 거래를 저해하는 행위를 말합니다. 특히 자산운용 업무에서는 계열사 펀드 몰아주기, 불리한 조건의 거래 등이 문제가 될 수 있습니다.
+                </p>
+
+                <div class="flex flex-col md:flex-row gap-6 items-center">
+                    <div class="flex-1">
+                        <h3 class="text-xl font-bold text-stone-800 mb-3">주요 부당지원 유형</h3>
+                        <p class="mb-4">자산운용 업무 기획 시 다음 유형의 리스크가 없는지 항상 점검해야 합니다.</p>
+                        <ul class="list-disc list-inside text-stone-700 space-y-2">
+                            <li>
+                                <span class="font-bold">자금/자산 지원:</span>
+                                계열사가 발행한 CP, 회사채 등을 불리한 조건(높은 가격)으로 매입
+                            </li>
+                            <li>
+                                <span class="font-bold">거래 조건상 우대:</span>
+                                계열사 펀드 운용보수를 합리적 이유 없이 타사보다 높게 책정
+                            </li>
+                            <li>
+                                <span class="font-bold">인력/정보 제공:</span>
+                                당사의 핵심 운용인력을 계열사에 무상 파견 또는 사업 기회 무상 제공
+                            </li>
+                            <li>
+                                <span class="font-bold">일감 몰아주기:</span>
+                                합리적 비교 없이 계열 운용사/증권사에 펀드 설정, 매매 중개 등을 위탁
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="flex-1 w-full">
+                        <div class="chart-container">
+                            <canvas id="supportTypeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. 통합 사례 (Case Study) -->
+            <div id="page-case" class="content-page hidden">
+                <h2 class="text-2xl font-bold text-stone-800 mb-4">통합 사례 연구</h2>
+                <p class="mb-6 text-stone-700">
+                    다음은 자산운용본부 기획 담당자가 겪을 수 있는 가상의 복합 시나리오입니다.
+                    상황을 읽고 스스로 문제점을 생각해 본 뒤, 아래 버튼을 클릭하여 컴플라이언스 이슈 해설을 확인해 보세요.
+                </p>
+
+                <div class="bg-stone-50 p-6 rounded-lg shadow-inner">
+                    <h3 class="font-bold text-xl text-blue-800 mb-3">시나리오: 김프로의 신규 펀드 기획</h3>
+                    <p class="text-stone-700 leading-relaxed mb-4">
+                        재무기획팀 김프로는 신사업 목적의 스테이블코인 펀드를 기획하며 외부 위탁운용사 선정을 검토하고 있다.
+                    </p>
+                    <ol class="list-decimal list-inside space-y-3 text-stone-700">
+                        <li>
+                            후보 중 하나인 <span class="font-bold">'A운용사'</span>의 박대표와 미팅을 가졌다. 미팅 후 박대표는 "잘 부탁드린다"며 <span class="font-bold text-red-600">1인당 10만원 상당의 고급 한정식</span> 저녁을 대접했다. 김프로는 "다음에 내가 사겠다"며 대접을 받았다.
+                        </li>
+                        <li>
+                            식사 중, 박대표는 "이건 비밀인데, 우리 'B증권'과 대규모 상품출시 계약을 내일모레 공시할 예정이다. 우리도 B증권에 많이 투자했다"고 <span class="font-bold text-red-600">미공개 정보를</span> 흘렸다.
+                        </li>
+                        <li>
+                            김프로는 집에 돌아와 아내에게 "B증권 주식이 오를 것 같다"며 매수를 권유했고, 아내는 다음 날 <span class="font-bold text-red-600">B증권 주식 1,000주를 매수</span>했다.
+                        </li>
+                        <li>
+                            며칠 후, 상사가 김프로를 불러 "A운용사 말고 <span class="font-bold">'C운용사'</span>로 위탁을 맡기자. 우리 <span class="font-bold text-red-600">계열사</span>인데 이번에 실적 좀 챙겨줘야 한다. 보수는 시장 평균보다 조금 더 챙겨줘라"고 지시했다.
+                        </li>
+                    </ol>
+                </div>
+
+                <div class="mt-6">
+                    <button id="case-reveal-btn" class="w-full px-6 py-3 bg-blue-600 text-white font-bold rounded-lg shadow hover:bg-blue-700 transition flex items-center justify-center">
+                        <span id="case-btn-text">숨겨진 컴플라이언스 이슈 확인하기</span>
+                        <span id="case-btn-icon" class="ml-2">▼</span>
+                    </button>
+                    <div id="case-reveal-content" class="hidden mt-4 space-y-3">
+                        <div class="p-4 bg-yellow-50 border-l-4 border-yellow-500 rounded-r-lg">
+                            <h4 class="font-bold text-yellow-900">이슈 1: 청탁금지법 위반 (사례 1)</h4>
+                            <p class="text-yellow-800 mt-1">
+                                직무관련자(박대표)로부터 5만원을 초과하는 식사(10만원)를 제공받았습니다. 이는 명백한 청탁금지법 위반입니다.
+                            </p>
+                        </div>
+                        <div class="p-4 bg-red-50 border-l-4 border-red-500 rounded-r-lg">
+                            <h4 class="font-bold text-red-900">이슈 2: 미공개 중요정보 수령 및 이용 (사례 2, 3)</h4>
+                            <p class="text-red-800 mt-1">
+                                'B증권'의 대규모 계약 정보는 '미공개 중요정보'입니다. 이 정보를 (1)직무와 관련하여 수령했으며, (2)타인(아내)에게 전달하여 (3)금융투자상품(B증권 주식) 매매에 이용하게 했습니다. 이는 자본시장법상 시장질서 교란행위 및 미공개 중요정보 이용 금지 위반 소지가 매우 큽니다.
+                            </p>
+                        </div>
+                        <div class="p-4 bg-orange-50 border-l-4 border-orange-500 rounded-r-lg">
+                            <h4 class="font-bold text-orange-900">이슈 3: 부당지원행위 (사례 4)</h4>
+                            <p class="text-orange-800 mt-1">
+                                합리적인 선정 절차 없이 계열사(C운용사)에 일감을 몰아주고, 시장 평균보다 높은 보수를 지급하도록 지시한 것은 공정거래법상 '부당지원행위'에 해당할 수 있습니다.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. 자가진단 (Checklist) -->
+            <div id="page-checklist" class="content-page hidden">
+                <h2 class="text-2xl font-bold text-stone-800 mb-4">컴플라이언스 자가진단 체크리스트</h2>
+                <p class="mb-6 text-stone-700">
+                    스스로의 업무 습관을 점검해보고, 잠재적 리스크 요인이 있는지 확인해 보시기 바랍니다. <br>
+                    <span class="font-bold">'예'라고 답한 항목이 있다면</span>, 관련 내용을 다시 학습하거나 컴플라이언스 담당자에게 문의하십시오.
+                </p>
+
+                <form id="checklist-form" class="space-y-4">
+                    <h3 class="text-lg font-bold text-blue-700 border-b pb-2">I. 청탁금지법</h3>
+                    <div class="relative flex items-start">
+                        <div class="flex h-6 items-center">
+                            <input id="q1" name="q1" type="checkbox" class="h-4 w-4 rounded border-stone-300 text-blue-600 focus:ring-blue-500">
+                        </div>
+                        <div class="ml-3 text-sm leading-6">
+                            <label for="q1" class="text-stone-700">최근 1년 내, 직무관련자인 외부 운용사/증권사 직원으로부터 5만원을 초과하는 식사 접대를 받은 적이 있다.</label>
+                        </div>
+                    </div>
+                    <div class="relative flex items-start">
+                        <div class="flex h-6 items-center">
+                            <input id="q2" name="q2" type="checkbox" class="h-4 w-4 rounded border-stone-300 text-blue-600 focus:ring-blue-500">
+                        </div>
+                        <div class="ml-3 text-sm leading-6">
+                            <label for="q2" class="text-stone-700">명절 등 시기에 직무관련자로부터 5만원(농수산물 15만원)을 초과하는 선물을 받은 적이 있다.</label>
+                        </div>
+                    </div>
+                    <div class="relative flex items-start">
+                        <div class="flex h-6 items-center">
+                            <input id="q3" name="q3" type="checkbox" class="h-4 w-4 rounded border-stone-300 text-blue-600 focus:ring-blue-500">
+                        </div>
+                        <div class="ml-3 text-sm leading-6">
+                            <label for="q3" class="text-stone-700">거래처로부터의 청탁 내용을 상사 또는 컴플라이언스 부서에 보고/신고하지 않고 임의로 처리한 경험이 있다.</label>
+                        </div>
+                    </div>
+
+                    <h3 class="text-lg font-bold text-blue-700 border-b pb-2 pt-4">II. 미공개 중요정보</h3>
+                    <div class="relative flex items-start">
+                        <div class="flex h-6 items-center">
+                            <input id="q4" name="q4" type="checkbox" class="h-4 w-4 rounded border-stone-300 text-blue-600 focus:ring-blue-500">
+                        </div>
+                        <div class="ml-3 text-sm leading-6">
+                            <label for="q4" class="text-stone-700">직무상 알게 된 투자 대상 기업의 호재/악재 정보를 DART 공시 전 가족이나 친구에게 말해준 적이 있다.</label>
+                        </div>
+                    </div>
+                    <div class="relative flex items-start">
+                        <div class="flex h-6 items-center">
+                            <input id="q5" name="q5" type="checkbox" class="h-4 w-4 rounded border-stone-300 text-blue-600 focus:ring-blue-500">
+                        </div>
+                        <div class="ml-3 text-sm leading-6">
+                            <label for="q5" class="text-stone-700">기업 탐방(IR)에서 얻은 정보를 바탕으로, 해당 정보가 공개되기 전에 개인 주식 계좌로 거래한 적이 있다.</label>
+                        </div>
+                    </div>
+                    <div class="relative flex items-start">
+                        <div class="flex h-6 items-center">
+                            <input id="q6" name="q6" type="checkbox" class="h-4 w-4 rounded border-stone-300 text-blue-600 focus:ring-blue-500">
+                        </div>
+                        <div class="ml-3 text-sm leading-6">
+                            <label for="q6" class="text-stone-700">미공개정보인지 여부가 불분명할 때, 확인 절차 없이 타 부서 동료와 관련 내용을 논의한 적이 있다.</label>
+                        </div>
+                    </div>
+
+                    <h3 class="text-lg font-bold text-blue-700 border-b pb-2 pt-4">III. 부당지원행위</h3>
+                    <div class="relative flex items-start">
+                        <div class="flex h-6 items-center">
+                            <input id="q7" name="q7" type="checkbox" class="h-4 w-4 rounded border-stone-300 text-blue-600 focus:ring-blue-500">
+                        </div>
+                        <div class="ml-3 text-sm leading-6">
+                            <label for="q7" class="text-stone-700">신규 펀드 기획 시, 비계열 운용사보다 계열 운용사에 더 유리한 보수 조건을 제안한 적이 있다.</label>
+                        </div>
+                    </div>
+                    <div class="relative flex items-start">
+                        <div class="flex h-6 items-center">
+                            <input id="q8" name="q8" type="checkbox" class="h-4 w-4 rounded border-stone-300 text-blue-600 focus:ring-blue-500">
+                        </div>
+                        <div class="ml-3 text-sm leading-6">
+                            <label for="q8" class="text-stone-700">계열사가 발행한 채권/CP를 시장 금리보다 불리한 조건으로 편입하도록 지시/요청받은 적이 있다.</label>
+                        </div>
+                    </div>
+                   
+                    <div class="pt-4 text-center">
+                        <button id="check-results-btn" class="px-8 py-3 bg-blue-600 text-white font-bold rounded-lg shadow hover:bg-blue-700 transition">
+                            결과 확인하기
+                        </button>
+                    </div>
+                </form>
+
+                <div id="checklist-results" class="hidden mt-8 p-6 rounded-lg">
+                    <h3 id="results-title" class="text-xl font-bold text-center mb-3"></h3>
+                    <p id="results-message" class="text-center text-stone-700"></p>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tabs = document.querySelectorAll('.nav-tab');
+            const pages = document.querySelectorAll('.content-page');
+            const contentContainer = document.getElementById('content-container');
+
+            let supportChart = null;
+
+            function showPage(pageId) {
+                pages.forEach(page => {
+                    page.classList.add('hidden');
+                });
+                const activePage = document.getElementById('page-' + pageId);
+                if (activePage) {
+                    activePage.classList.remove('hidden');
+                }
+
+                tabs.forEach(tab => {
+                    tab.classList.remove('active');
+                    if (tab.dataset.page === pageId) {
+                        tab.classList.add('active');
+                    }
+                });
+
+                if (pageId === 'support' && !supportChart) {
+                    createSupportChart();
+                }
+            }
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    showPage(tab.dataset.page);
+                });
+            });
+
+            function createSupportChart() {
+                const ctx = document.getElementById('supportTypeChart').getContext('2d');
+                supportChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['거래 조건상 우대', '자금/자산 지원', '일감 몰아주기', '인력/정보 제공'],
+                        datasets: [{
+                            label: '부당지원 리스크 유형',
+                            data: [35, 30, 25, 10],
+                            backgroundColor: [
+                                'rgba(59, 130, 246, 0.7)',
+                                'rgba(239, 68, 68, 0.7)',
+                                'rgba(245, 158, 11, 0.7)',
+                                'rgba(16, 185, 129, 0.7)'
+                            ],
+                            borderColor: [
+                                'rgba(59, 130, 246, 1)',
+                                'rgba(239, 68, 68, 1)',
+                                'rgba(245, 158, 11, 1)',
+                                'rgba(16, 185, 129, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                            },
+                            title: {
+                                display: true,
+                                text: '자산운용 업무 관련 부당지원 리스크',
+                                font: {
+                                    size: 16,
+                                    weight: 'bold'
+                                },
+                                color: '#374151',
+                                padding: {
+                                    bottom: 20
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const accordionItems = document.querySelectorAll('.accordion-item');
+            accordionItems.forEach(item => {
+                const header = item.querySelector('.accordion-header');
+                const content = item.querySelector('.accordion-content');
+                const icon = item.querySelector('.accordion-icon');
+
+                header.addEventListener('click', () => {
+                    const isHidden = content.classList.contains('hidden');
+                   
+                    document.querySelectorAll('.accordion-content').forEach(c => c.classList.add('hidden'));
+                    document.querySelectorAll('.accordion-icon').forEach(i => i.textContent = '▼');
+
+                    if (isHidden) {
+                        content.classList.remove('hidden');
+                        icon.textContent = '▲';
+                    } else {
+                        content.classList.add('hidden');
+                        icon.textContent = '▼';
+                    }
+                });
+            });
+
+            const resultsBtn = document.getElementById('check-results-btn');
+            const resultsDiv = document.getElementById('checklist-results');
+            const resultsTitle = document.getElementById('results-title');
+            const resultsMessage = document.getElementById('results-message');
+            const checklistForm = document.getElementById('checklist-form');
+
+            resultsBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const checkedItems = checklistForm.querySelectorAll('input[type="checkbox"]:checked');
+                const score = checkedItems.length;
+
+                resultsDiv.classList.remove('hidden', 'bg-green-100', 'border-green-500', 'text-green-900', 'bg-yellow-100', 'border-yellow-500', 'text-yellow-900', 'bg-red-100', 'border-red-500', 'text-red-900');
+               
+                if (score === 0) {
+                    resultsTitle.textContent = 'Excellent!';
+                    resultsMessage.textContent = '훌륭합니다! 컴플라이언스 인식이 매우 높습니다. 지금처럼만 유지해 주세요.';
+                    resultsDiv.classList.add('bg-green-100', 'border', 'border-green-500', 'text-green-900');
+                } else if (score <= 2) {
+                    resultsTitle.textContent = 'Caution';
+                    resultsMessage.textContent = `총 ${score}개의 항목에 '예'라고 답했습니다. 잠재적 리스크가 인지되었습니다. '예'라고 답한 항목의 교육 내용을 다시 한번 꼼꼼히 복습해 주시기 바랍니다.`;
+                    resultsDiv.classList.add('bg-yellow-100', 'border', 'border-yellow-500', 'text-yellow-900');
+                } else {
+                    resultsTitle.textContent = 'High Risk';
+                    resultsMessage.textContent = `총 ${score}개의 항목에 '예'라고 답했습니다. 컴플라이언스 위반 리스크가 높은 상황입니다. 즉시 관련 내용을 재학습하고, 불명확한 점은 반드시 컴플라이언스 담당자와 상의하십시오.`;
+                    resultsDiv.classList.add('bg-red-100', 'border', 'border-red-500', 'text-red-900');
+                }
+
+                resultsDiv.scrollIntoView({ behavior: 'smooth' });
+            });
+
+            const caseRevealBtn = document.getElementById('case-reveal-btn');
+            const caseRevealContent = document.getElementById('case-reveal-content');
+            const caseBtnText = document.getElementById('case-btn-text');
+            const caseBtnIcon = document.getElementById('case-btn-icon');
+
+            if (caseRevealBtn) {
+                caseRevealBtn.addEventListener('click', () => {
+                    const isHidden = caseRevealContent.classList.contains('hidden');
+                    caseRevealContent.classList.toggle('hidden');
+
+                    if (isHidden) {
+                        caseBtnText.textContent = '이슈 숨기기';
+                        caseBtnIcon.textContent = '▲';
+                        caseRevealContent.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    } else {
+                        caseBtnText.textContent = '숨겨진 컴플라이언스 이슈 확인하기';
+                        caseBtnIcon.textContent = '▼';
+                    }
+                });
+            }
+
+            showPage('home');
+        });
+    </script>
+
+</body>
+</html>
